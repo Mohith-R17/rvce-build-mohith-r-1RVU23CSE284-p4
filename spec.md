@@ -72,37 +72,13 @@ of file order. `411001` retains delivery because both rows allow it, but COD
 is denied because one row prohibits it. A positive limit never overrides a
 disabled flag. Missing limits are not replaced by guessed defaults.
 
-## Implementation explanation for the interview
+## Implementation
 
 `app.py` resolves the CSV beside its own file, builds the index once at startup,
 validates query multiplicity, and translates validation errors into HTTP 400.
-`serviceability.py` groups CSV records into immutable `PincodePolicy` objects,
-then evaluates the ordered rules. No external database or network is needed.
-Loading is O(n); each request has average O(1) pincode lookup plus input parsing.
-Memory is O(n), including the temporary groups during loading.
-
-Suggested explanation: “I declared how to handle ambiguous rows first. I load
-and aggregate the CSV once so row order cannot select a policy accidentally.
-I validate before looking up a pincode, compare money using Decimal, and return
-the first reason from a fixed precedence list. Delivery and COD are separate:
-an over-limit order can still be delivered prepaid.”
-
-For a live change, identify whether it affects validation (`validate_*`), CSV
-aggregation (`_aggregate_rows`), evaluation (`evaluate_serviceability`), or HTTP
-handling (`get_serviceability`). State the requested policy change, add a failing
-example and boundary case, make the smallest edit, then run
-`python -m unittest discover -s tests -v` and check the browser URL.
-
-Practice changes: change an inclusive limit to exclusive and update equality
-expectations; add a response field without changing reason precedence; add a
-new CSV pincode and explain that startup loading requires a restart. For a new
-duplicate-limit policy, ask what the desired business rule is before coding it.
-The original CSV does not contain duplicate rows with two different positive
-COD-enabled limits; the current loader rejects such a conflict conservatively.
-
-Tradeoffs: no hot reload, persistence, authentication, or production deployment
-setup is needed for this small read-only exercise. Multiple server workers each
-load their own index. Decimal strings avoid floating-point loss for clients.
+`serviceability.py` groups records into immutable `PincodePolicy` objects, then
+applies the ordered rules. Loading takes O(n), with average O(1) pincode lookup
+plus input parsing per request. Dataset updates require a server restart.
 
 ## Independent review evidence
 
@@ -122,8 +98,9 @@ load their own index. Decimal strings avoid floating-point loss for clients.
 - A real `python app.py` process started outside the repository served seven
   checked HTTP cases, including HTTP 400 validation; the review process stopped it.
 - Tracked files contain source, data, tests, and documentation; caches are ignored.
-  No Git remote is configured. Public repository naming/visibility, shared-sheet
-  submission, and build-window deadline compliance remain unverified.
+  Publication repository: `Mohith-R17/rvce-build-mohith-r-1RVU23CSE284-p4`,
+  created public without an initial commit. Shared-sheet submission and
+  build-window deadline compliance remain unverified.
 - Gemini through Antigravity implemented the original project; OpenAI Codex
   performed this independent review and subsequent fixes. The first prompt in
   `SUBMIT.md` is preserved provisionally for the user to authenticate manually.

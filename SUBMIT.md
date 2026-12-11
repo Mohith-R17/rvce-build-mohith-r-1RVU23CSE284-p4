@@ -2,6 +2,10 @@
 
 ## How to run
 
+Submission: **Mohith R**, student ID **1RVU23CSE284**, problem **P4**.
+
+Public repository: https://github.com/Mohith-R17/rvce-build-mohith-r-1RVU23CSE284-p4
+
 Run this single command from the repository root (Windows PowerShell):
 
 ```powershell
@@ -63,6 +67,6 @@ History also records Gemini's earlier fixes in `ca4a238`: hiding the limit on pr
 - Add rate limiting, OpenAPI/Swagger documentation, and CI (GitHub Actions) to run `unittest` on every push.
 
 
-Verification: all 21 tests pass; a real `python app.py` process was checked over HTTP for eligible, over-limit, conflicting, missing-limit, unserviceable, unknown, and invalid-input requests, including startup outside the repository working directory. See `spec.md` for the specification, review evidence, and interview notes.
+Verification: all 21 tests pass; a real `python app.py` process was checked over HTTP for eligible, over-limit, conflicting, missing-limit, unserviceable, unknown, and invalid-input requests, including startup outside the repository working directory. See `spec.md` for the specification and review evidence.
 
-Submission checks still requiring my action: verify the exact first prompt above; create/connect the required public GitHub repository and enter its URL in the shared sheet before the deadline. No Git remote is currently configured. The build-window deadline and shared-sheet submission cannot be verified from this local checkout; review commits do not establish deadline compliance.
+Submission checks still requiring my action: verify the exact first prompt above and enter the public repository URL in the shared submission sheet. The build-window deadline and shared-sheet submission cannot be verified from this checkout; review and publication commits do not establish deadline compliance.

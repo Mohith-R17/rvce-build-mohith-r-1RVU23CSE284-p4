@@ -29,7 +29,7 @@ python -m unittest discover -s tests -v
 - `SUBMIT.md` — Assessment submission documentation
 
 - `tests/test_independent_review.py` - 8 independent review tests, including manually derived expectations for every original CSV record
-- `spec.md` - reviewed specification and concise interview notes
+- `spec.md` - reviewed specification and verification evidence
 - `P4_Pincode_serviceability_API.md` - original problem statement, copied unchanged from the supplied parent-folder file
 
 Requested `cod_amount` values are returned as exact decimal strings; eligible `max_cod` values from the original dataset are JSON numbers. Rejected COD always returns `max_cod: null`.
