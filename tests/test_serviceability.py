@@ -171,6 +171,7 @@ class ServiceabilityApiTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertTrue(data["serviceable"])
                 self.assertFalse(data["cod_allowed"])
+                self.assertIsNone(data["max_cod"])
                 self.assertEqual(data["reason_code"], REASON_COD_NOT_APPLICABLE)
 
         # Unserviceable pincode with cod_amount=0 must still report PINCODE_NOT_SERVICEABLE
@@ -196,6 +197,16 @@ class ServiceabilityApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(data["cod_allowed"])
         self.assertEqual(data["cod_amount"], 1200.75)
+
+    def test_huge_decimal_does_not_emit_non_finite_json(self) -> None:
+        huge = "9" * 400 + ".1"
+        response = self.client.get(f"/serviceability?pincode=560020&cod_amount={huge}")
+        self.assertEqual(response.status_code, 200)
+        raw_text = response.get_data(as_text=True)
+        self.assertNotIn("Infinity", raw_text)
+        data = response.get_json()
+        self.assertEqual(data["reason_code"], REASON_COD_EXCEEDS_MAX)
+        self.assertEqual(data["cod_amount"], huge)
 
     def test_invalid_requests_return_400(self) -> None:
         bad_queries = [

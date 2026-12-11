@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import math
 import re
 from collections import defaultdict
 from dataclasses import dataclass
@@ -162,13 +163,16 @@ def load_pincode_index(csv_path: str | Path) -> dict[str, PincodePolicy]:
     }
 
 
-def _decimal_to_json_number(value: Decimal | None) -> int | float | None:
-    """Convert Decimal to int when integral, otherwise float, preserving None."""
+def _decimal_to_json_number(value: Decimal | None) -> int | float | str | None:
+    """Convert Decimal to int when integral, finite float otherwise, or str on float overflow."""
     if value is None:
         return None
     if value == value.to_integral_value():
         return int(value)
-    return float(value)
+    as_float = float(value)
+    if not math.isfinite(as_float):
+        return str(value)
+    return as_float
 
 
 def evaluate_serviceability(
@@ -211,7 +215,7 @@ def evaluate_serviceability(
             "serviceable": True,
             "cod_allowed": False,
             "cod_amount": amount_json,
-            "max_cod": _decimal_to_json_number(policy.max_cod),
+            "max_cod": None,
             "reason_code": REASON_COD_NOT_APPLICABLE,
             "reason": "COD is not applicable for a zero-amount prepaid shipment.",
         }
