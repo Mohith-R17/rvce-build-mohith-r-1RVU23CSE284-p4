@@ -181,7 +181,9 @@ def evaluate_serviceability(
     index: dict[str, PincodePolicy],
 ) -> dict[str, Any]:
     """Evaluate delivery serviceability and COD eligibility using strict rule precedence."""
-    amount_json = _decimal_to_json_number(cod_amount)
+    # Decimal strings preserve cents and avoid Python's integer-to-string limit
+    # for very large valid amounts. Never round monetary input through float.
+    amount_json = format(cod_amount, "f")
     policy = index.get(pincode)
 
     if policy is None:
@@ -264,7 +266,7 @@ def evaluate_serviceability(
             "serviceable": True,
             "cod_allowed": False,
             "cod_amount": amount_json,
-            "max_cod": max_json,
+            "max_cod": None,
             "reason_code": REASON_COD_EXCEEDS_MAX,
             "reason": f"COD amount {amount_json} exceeds maximum allowed limit of {max_json}.",
         }

@@ -67,7 +67,7 @@ class ServiceabilityApiTests(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertTrue(data["serviceable"])
             self.assertEqual(data["cod_allowed"], expected_cod)
-            self.assertEqual(data["max_cod"], 5000)
+            self.assertEqual(data["max_cod"], 5000 if expected_cod else None)
             self.assertEqual(data["reason_code"], expected_code)
 
     def test_560067_boundary_amounts(self) -> None:
@@ -83,7 +83,7 @@ class ServiceabilityApiTests(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertTrue(data["serviceable"])
             self.assertEqual(data["cod_allowed"], expected_cod)
-            self.assertEqual(data["max_cod"], 10000)
+            self.assertEqual(data["max_cod"], 10000 if expected_cod else None)
             self.assertEqual(data["reason_code"], expected_code)
 
     def test_411001_conflicting_duplicates(self) -> None:
@@ -190,13 +190,13 @@ class ServiceabilityApiTests(unittest.TestCase):
         status, data = self._get("?pincode=560020&cod_amount=1200.5")
         self.assertEqual(status, 200)
         self.assertTrue(data["cod_allowed"])
-        self.assertEqual(data["cod_amount"], 1200.5)
+        self.assertEqual(data["cod_amount"], "1200.5")
         self.assertEqual(data["reason_code"], REASON_ELIGIBLE)
 
         status, data = self._get("?pincode=560020&cod_amount=1200.75")
         self.assertEqual(status, 200)
         self.assertTrue(data["cod_allowed"])
-        self.assertEqual(data["cod_amount"], 1200.75)
+        self.assertEqual(data["cod_amount"], "1200.75")
 
     def test_huge_decimal_does_not_emit_non_finite_json(self) -> None:
         huge = "9" * 400 + ".1"
