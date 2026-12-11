@@ -24,6 +24,12 @@ python -m unittest discover -s tests -v
 - `app.py` — Flask HTTP endpoint (`GET /serviceability`) and query parameter validation
 - `serviceability.py` — Pure business logic, CSV loader, `Decimal` validation, and rule precedence
 - `p4_pincodes.csv` — Original, unmodified pincode dataset
-- `tests/test_serviceability.py` — Independent verification suite (13 tests)
+- `tests/test_serviceability.py` — Original verification suite (13 tests; reviewed and corrected)
 - `ASSUMPTIONS.md` — Business policy decisions declared prior to implementation
 - `SUBMIT.md` — Assessment submission documentation
+
+- `tests/test_independent_review.py` - 8 independent review tests, including manually derived expectations for every original CSV record
+- `spec.md` - reviewed specification and concise interview notes
+- `P4_Pincode_serviceability_API.md` - original problem statement, copied unchanged from the supplied parent-folder file
+
+Requested `cod_amount` values are returned as exact decimal strings; eligible `max_cod` values from the original dataset are JSON numbers. Rejected COD always returns `max_cod: null`.
